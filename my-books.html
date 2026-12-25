@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My books')}"></head>
+<body class="app">
+<aside th:replace="~{fragments/layout :: sidebar('mybooks')}"></aside>
+
+<main class="content">
+    <div class="page-head">
+        <div>
+            <h1>My books</h1>
+            <p th:text="'Return books within ' + ${loanDays} + ' days. Late books cost ₹' + ${finePerDay} + ' a day.'">Rules.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/user/dashboard}">Browse books</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <section class="panel panel-flush">
+        <div style="padding:1.25rem 1.4rem .5rem"><h2>Currently borrowed</h2></div>
+        <div class="empty" th:if="${#lists.isEmpty(loans)}">
+            <strong>You have no books out</strong>
+            Pick something from the catalogue and it will show up here.
+        </div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(loans)}">
+            <table>
+                <thead><tr><th>Book</th><th>Borrowed</th><th>Due</th><th>Status</th><th>Fine so far</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="i : ${loans}">
+                    <td>
+                        <div class="title-cell">
+                            <span class="spine" th:classappend="${'spine-' + (i.book.id % 6)}"></span>
+                            <div><strong th:text="${i.book.title}">Title</strong><span class="sub" th:text="${i.book.author}">Author</span></div>
+                        </div>
+                    </td>
+                    <td th:text="${#temporals.format(i.issueDate, 'dd MMM yyyy')}">Date</td>
+                    <td th:text="${#temporals.format(i.dueDate, 'dd MMM yyyy')}">Date</td>
+                    <td><span class="badge" th:classappend="${'badge-' + i.statusLabel.toLowerCase()}" th:text="${i.statusLabel}">Issued</span></td>
+                    <td th:text="${i.fineAmount > 0} ? '₹' + ${i.fineAmount} : '-'">-</td>
+                    <td>
+                        <form class="inline-form" th:action="@{/user/issues/{id}/return(id=${i.id})}" method="post">
+                            <button class="btn btn-brass btn-sm" type="submit">Return</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel panel-flush">
+        <div style="padding:1.25rem 1.4rem .5rem"><h2>Returned</h2></div>
+        <div class="empty" th:if="${#lists.isEmpty(history)}">
+            <strong>Nothing returned yet</strong>
+            Your reading history will build up here.
+        </div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(history)}">
+            <table>
+                <thead><tr><th>Book</th><th>Borrowed</th><th>Returned</th><th>Fine</th></tr></thead>
+                <tbody>
+                <tr th:each="i : ${history}">
+                    <td><strong th:text="${i.book.title}">Title</strong><span class="sub" th:text="${i.book.author}">Author</span></td>
+                    <td th:text="${#temporals.format(i.issueDate, 'dd MMM yyyy')}">Date</td>
+                    <td th:text="${#temporals.format(i.returnDate, 'dd MMM yyyy')}">Date</td>
+                    <td th:text="${i.fineAmount > 0} ? '₹' + ${i.fineAmount} : 'None'">None</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

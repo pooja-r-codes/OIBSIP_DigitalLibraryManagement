@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Fines')}"></head>
+<body class="app">
+<aside th:replace="~{fragments/layout :: sidebar('fines')}"></aside>
+
+<main class="content">
+    <div class="page-head">
+        <div>
+            <h1>Fines</h1>
+            <p th:text="'₹' + ${finePerDay} + ' for every day a book is returned late.'">Fine rule.</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <section class="stats">
+        <div class="stat s3"><div class="value" th:text="'₹' + ${totalUnpaid}">₹0</div><div class="label">Waiting to be collected</div></div>
+        <div class="stat s5"><div class="value" th:text="${#lists.size(overdueList)}">0</div><div class="label">Books overdue right now</div></div>
+    </section>
+
+    <section class="panel panel-flush">
+        <div style="padding:1.25rem 1.4rem .5rem"><h2>Fine records</h2></div>
+        <div class="empty" th:if="${#lists.isEmpty(fines)}">
+            <strong>No fines recorded</strong>
+            A fine is created when a book comes back after its due date.
+        </div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(fines)}">
+            <table>
+                <thead><tr><th>Member</th><th>Book</th><th>Days late</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="f : ${fines}">
+                    <td th:text="${f.user.fullName}">Member</td>
+                    <td th:text="${f.issue.book.title}">Book</td>
+                    <td th:text="${f.overdueDays}">3</td>
+                    <td><strong th:text="'₹' + ${f.amount}">₹15</strong></td>
+                    <td>
+                        <span class="badge" th:classappend="${f.paid} ? 'badge-paid' : 'badge-unpaid'" th:text="${f.paid} ? 'Paid' : 'Unpaid'">Unpaid</span>
+                        <span class="sub" th:if="${f.paid}" th:text="${#temporals.format(f.paidOn, 'dd MMM yyyy')}">Date</span>
+                    </td>
+                    <td>
+                        <form class="inline-form" th:unless="${f.paid}" th:action="@{/admin/fines/{id}/pay(id=${f.id})}" method="post">
+                            <button class="btn btn-primary btn-sm" type="submit">Mark as paid</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel panel-flush" th:unless="${#lists.isEmpty(overdueList)}">
+        <div style="padding:1.25rem 1.4rem .5rem">
+            <h2>Overdue and still out</h2>
+            <p class="panel-note" style="margin:.2rem 0 0">These will become fines once the books are returned.</p>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Member</th><th>Book</th><th>Due date</th><th>Days late</th><th>Fine so far</th></tr></thead>
+                <tbody>
+                <tr th:each="i : ${overdueList}">
+                    <td th:text="${i.user.fullName}">Member</td>
+                    <td th:text="${i.book.title}">Book</td>
+                    <td th:text="${#temporals.format(i.dueDate, 'dd MMM yyyy')}">Date</td>
+                    <td th:text="${i.overdueDays}">2</td>
+                    <td th:text="'₹' + ${i.fineAmount}">₹10</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

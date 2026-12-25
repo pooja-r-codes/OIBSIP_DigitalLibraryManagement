@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reservations')}"></head>
+<body class="app">
+<aside th:replace="~{fragments/layout :: sidebar('reservations')}"></aside>
+
+<main class="content">
+    <div class="page-head">
+        <div>
+            <h1>Reservations</h1>
+            <p>Books you reserved while every copy was out.</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <section class="panel panel-flush">
+        <div class="empty" th:if="${#lists.isEmpty(bookings)}">
+            <strong>No reservations</strong>
+            When a book is out, use Reserve on the browse page to line it up.
+        </div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(bookings)}">
+            <table>
+                <thead><tr><th>Book</th><th>Reserved on</th><th>Status</th><th>Now</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="b : ${bookings}">
+                    <td><strong th:text="${b.book.title}">Title</strong><span class="sub" th:text="${b.book.author}">Author</span></td>
+                    <td th:text="${#temporals.format(b.bookedOn, 'dd MMM yyyy')}">Date</td>
+                    <td><span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(b.status)}"
+                              th:text="${#strings.capitalize(#strings.toLowerCase(b.status))}">Active</span></td>
+                    <td>
+                        <th:block th:if="${b.status.name() == 'ACTIVE'}">
+                            <span class="badge badge-available" th:if="${b.book.available}">A copy is back</span>
+                            <span class="badge badge-out" th:unless="${b.book.available}">Still out</span>
+                        </th:block>
+                    </td>
+                    <td>
+                        <div class="actions" th:if="${b.status.name() == 'ACTIVE'}">
+                            <form class="inline-form" th:if="${b.book.available}"
+                                  th:action="@{/user/books/{id}/issue(id=${b.book.id})}" method="post">
+                                <button class="btn btn-primary btn-sm" type="submit">Borrow now</button>
+                            </form>
+                            <form class="inline-form" th:action="@{/user/reservations/{id}/cancel(id=${b.id})}" method="post"
+                                  onsubmit="return confirm('Cancel this reservation?');">
+                                <button class="btn btn-danger btn-sm" type="submit">Cancel</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

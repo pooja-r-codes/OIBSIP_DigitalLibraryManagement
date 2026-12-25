@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Issue and return')}"></head>
+<body class="app">
+<aside th:replace="~{fragments/layout :: sidebar('issues')}"></aside>
+
+<main class="content">
+    <div class="page-head">
+        <div>
+            <h1>Issue and return</h1>
+            <p th:text="'Loans last ' + ${loanDays} + ' days. A member can hold ' + ${maxLoans} + ' books at once.'">Loan rules.</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <section class="panel">
+        <h2>Issue a book</h2>
+        <p class="panel-note">Pick a member and a book that is on the shelf.</p>
+        <form class="issue-form" th:action="@{/admin/issues/issue}" method="post">
+            <div class="field">
+                <label for="userId">Member</label>
+                <select id="userId" name="userId" required>
+                    <option value="">Choose a member</option>
+                    <option th:each="m : ${members}" th:value="${m.id}" th:text="${m.fullName} + ' (' + ${m.email} + ')'"></option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="bookId">Book</label>
+                <select id="bookId" name="bookId" required>
+                    <option value="">Choose a book</option>
+                    <option th:each="b : ${availableBooks}" th:value="${b.id}"
+                            th:text="${b.title} + ' - ' + ${b.author} + ' (' + ${b.availableCopies} + ' left)'"></option>
+                </select>
+            </div>
+            <button class="btn btn-primary" type="submit">Issue book</button>
+        </form>
+    </section>
+
+    <div class="tabs">
+        <a th:href="@{/admin/issues(status='ALL')}" th:classappend="${status == 'ALL'} ? 'active'">All loans</a>
+        <a th:href="@{/admin/issues(status='ISSUED')}" th:classappend="${status == 'ISSUED'} ? 'active'">On loan</a>
+        <a th:href="@{/admin/issues(status='OVERDUE')}" th:classappend="${status == 'OVERDUE'} ? 'active'">Overdue</a>
+        <a th:href="@{/admin/issues(status='RETURNED')}" th:classappend="${status == 'RETURNED'} ? 'active'">Returned</a>
+    </div>
+
+    <section class="panel panel-flush">
+        <div class="empty" th:if="${#lists.isEmpty(issues)}">
+            <strong>No loans to show</strong>
+            Try another filter or issue a book above.
+        </div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(issues)}">
+            <table>
+                <thead>
+                <tr><th>Book</th><th>Member</th><th>Issued</th><th>Due</th><th>Returned</th><th>Status</th><th>Fine</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="i : ${issues}">
+                    <td><strong th:text="${i.book.title}">Book</strong></td>
+                    <td th:text="${i.user.fullName}">Member</td>
+                    <td th:text="${#temporals.format(i.issueDate, 'dd MMM yyyy')}">Date</td>
+                    <td th:text="${#temporals.format(i.dueDate, 'dd MMM yyyy')}">Date</td>
+                    <td th:text="${i.returnDate != null} ? ${#temporals.format(i.returnDate, 'dd MMM yyyy')} : '-'">-</td>
+                    <td><span class="badge" th:classappend="${'badge-' + i.statusLabel.toLowerCase()}" th:text="${i.statusLabel}">Issued</span></td>
+                    <td th:text="${i.fineAmount > 0} ? '₹' + ${i.fineAmount} : '-'">-</td>
+                    <td>
+                        <form class="inline-form" th:if="${i.status.name() == 'ISSUED'}"
+                              th:action="@{/admin/issues/{id}/return(id=${i.id})}" method="post">
+                            <button class="btn btn-brass btn-sm" type="submit">Mark returned</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Messages')}"></head>
+<body class="app">
+<aside th:replace="~{fragments/layout :: sidebar('messages')}"></aside>
+
+<main class="content">
+    <div class="page-head">
+        <div>
+            <h1>Messages</h1>
+            <p>Notes members sent through the contact form.</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <section class="panel" th:if="${#lists.isEmpty(messages)}">
+        <div class="empty">
+            <strong>Your inbox is empty</strong>
+            Messages from members will appear here.
+        </div>
+    </section>
+
+    <article class="message" th:each="m : ${messages}" th:classappend="${!m.seen} ? 'unseen'">
+        <header>
+            <div>
+                <h3 th:text="${m.subject}">Subject</h3>
+                <div class="from" th:text="${m.senderName} + ' (' + ${m.senderEmail} + ')'">Name</div>
+            </div>
+            <div>
+                <span class="badge badge-new" th:unless="${m.seen}">New</span>
+                <span class="from" th:text="${#temporals.format(m.sentAt, 'dd MMM yyyy, HH:mm')}">Date</span>
+            </div>
+        </header>
+        <p th:text="${m.body}">Message body</p>
+        <div class="actions">
+            <form class="inline-form" th:unless="${m.seen}" th:action="@{/admin/messages/{id}/seen(id=${m.id})}" method="post">
+                <button class="btn btn-ghost btn-sm" type="submit">Mark as read</button>
+            </form>
+            <form class="inline-form" th:action="@{/admin/messages/{id}/delete(id=${m.id})}" method="post"
+                  onsubmit="return confirm('Delete this message?');">
+                <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+            </form>
+        </div>
+    </article>
+</main>
+</body>
+</html>

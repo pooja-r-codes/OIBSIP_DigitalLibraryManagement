@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body class="app">
+<aside th:replace="~{fragments/layout :: sidebar('dashboard')}"></aside>
+
+<main class="content">
+    <div class="page-head">
+        <div>
+            <h1>Dashboard</h1>
+            <p th:text="'Welcome back, ' + ${currentUser.name} + '. Here is how the library looks today.'">Welcome back.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/admin/issues}">Issue a book</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <section class="stats">
+        <div class="stat"><div class="value" th:text="${totalBooks}">0</div><div class="label">Book titles</div></div>
+        <div class="stat s1"><div class="value" th:text="${totalMembers}">0</div><div class="label">Members</div></div>
+        <div class="stat s2"><div class="value" th:text="${activeLoans}">0</div><div class="label">Books on loan</div></div>
+        <div class="stat s5"><div class="value" th:text="${overdueLoans}">0</div><div class="label">Overdue loans</div></div>
+        <div class="stat s3"><div class="value" th:text="'₹' + ${unpaidFines}">₹0</div><div class="label">Unpaid fines</div></div>
+        <div class="stat s4"><div class="value" th:text="${activeReservations}">0</div><div class="label">Active reservations</div></div>
+    </section>
+
+    <div class="two-col">
+        <section class="panel panel-flush">
+            <div style="padding:1.25rem 1.4rem .5rem"><h2>Overdue now</h2></div>
+            <div class="empty" th:if="${#lists.isEmpty(overdueList)}">
+                <strong>Nothing is overdue</strong>
+                Every borrowed book is within its due date.
+            </div>
+            <div class="table-wrap" th:unless="${#lists.isEmpty(overdueList)}">
+                <table>
+                    <thead><tr><th>Book</th><th>Member</th><th class="num">Fine so far</th></tr></thead>
+                    <tbody>
+                    <tr th:each="i : ${overdueList}">
+                        <td><span th:text="${i.book.title}">Book</span>
+                            <span class="sub" th:text="'Due ' + ${#temporals.format(i.dueDate, 'dd MMM yyyy')}">Due</span></td>
+                        <td th:text="${i.user.fullName}">Member</td>
+                        <td class="num" th:text="'₹' + ${i.fineAmount}">₹0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel panel-flush">
+            <div style="padding:1.25rem 1.4rem .5rem"><h2>Latest loans</h2></div>
+            <div class="empty" th:if="${#lists.isEmpty(recentIssues)}">
+                <strong>No loans yet</strong>
+                Issued books will appear here.
+            </div>
+            <div class="table-wrap" th:unless="${#lists.isEmpty(recentIssues)}">
+                <table>
+                    <thead><tr><th>Book</th><th>Member</th><th>Status</th></tr></thead>
+                    <tbody>
+                    <tr th:each="i : ${recentIssues}">
+                        <td><span th:text="${i.book.title}">Book</span>
+                            <span class="sub" th:text="${#temporals.format(i.issueDate, 'dd MMM yyyy')}">Date</span></td>
+                        <td th:text="${i.user.fullName}">Member</td>
+                        <td><span class="badge" th:classappend="${'badge-' + i.statusLabel.toLowerCase()}" th:text="${i.statusLabel}">Issued</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

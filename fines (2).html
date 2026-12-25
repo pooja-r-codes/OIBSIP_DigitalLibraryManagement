@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Fines')}"></head>
+<body class="app">
+<aside th:replace="~{fragments/layout :: sidebar('fines')}"></aside>
+
+<main class="content">
+    <div class="page-head">
+        <div>
+            <h1>Fines</h1>
+            <p th:text="'₹' + ${finePerDay} + ' for every day a book is returned late. Fines are paid at the library desk.'">Rule.</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <section class="stats">
+        <div class="stat s3"><div class="value" th:text="'₹' + ${totalUnpaid}">₹0</div><div class="label">You owe</div></div>
+    </section>
+
+    <section class="panel panel-flush" th:unless="${#lists.isEmpty(overdueLoans)}">
+        <div style="padding:1.25rem 1.4rem .5rem"><h2>Overdue right now</h2>
+            <p class="panel-note" style="margin:.2rem 0 0">Return these today to stop the fine from growing.</p></div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Book</th><th>Was due</th><th>Days late</th><th>Fine so far</th></tr></thead>
+                <tbody>
+                <tr th:each="i : ${overdueLoans}">
+                    <td><strong th:text="${i.book.title}">Title</strong></td>
+                    <td th:text="${#temporals.format(i.dueDate, 'dd MMM yyyy')}">Date</td>
+                    <td th:text="${i.overdueDays}">2</td>
+                    <td th:text="'₹' + ${i.fineAmount}">₹10</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel panel-flush">
+        <div style="padding:1.25rem 1.4rem .5rem"><h2>Fine history</h2></div>
+        <div class="empty" th:if="${#lists.isEmpty(fines)}">
+            <strong>No fines</strong>
+            Return books on time and this page stays empty.
+        </div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(fines)}">
+            <table>
+                <thead><tr><th>Book</th><th>Days late</th><th>Amount</th><th>Status</th></tr></thead>
+                <tbody>
+                <tr th:each="f : ${fines}">
+                    <td th:text="${f.issue.book.title}">Title</td>
+                    <td th:text="${f.overdueDays}">3</td>
+                    <td><strong th:text="'₹' + ${f.amount}">₹15</strong></td>
+                    <td><span class="badge" th:classappend="${f.paid} ? 'badge-paid' : 'badge-unpaid'" th:text="${f.paid} ? 'Paid' : 'Unpaid'">Unpaid</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Members')}"></head>
+<body class="app">
+<aside th:replace="~{fragments/layout :: sidebar('members')}"></aside>
+
+<main class="content">
+    <div class="page-head">
+        <div>
+            <h1>Members</h1>
+            <p th:text="${#lists.size(members)} + ' registered member(s).'">Registered members.</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <section class="panel panel-flush">
+        <div class="empty" th:if="${#lists.isEmpty(members)}">
+            <strong>No members yet</strong>
+            People who register from the sign-in page will appear here.
+        </div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(members)}">
+            <table>
+                <thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Books out</th><th class="num">Unpaid fines</th></tr></thead>
+                <tbody>
+                <tr th:each="m : ${members}">
+                    <td><strong th:text="${m.user.fullName}">Name</strong></td>
+                    <td th:text="${m.user.email}">email</td>
+                    <td th:text="${#temporals.format(m.user.joinedOn, 'dd MMM yyyy')}">Date</td>
+                    <td th:text="${m.activeLoans}">0</td>
+                    <td class="num">
+                        <span class="badge badge-unpaid" th:if="${m.unpaidFines > 0}" th:text="'₹' + ${m.unpaidFines}">₹0</span>
+                        <span th:unless="${m.unpaidFines > 0}">-</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

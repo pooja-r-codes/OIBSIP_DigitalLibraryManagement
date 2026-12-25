@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Books')}"></head>
+<body class="app">
+<aside th:replace="~{fragments/layout :: sidebar('books')}"></aside>
+
+<main class="content">
+    <div class="page-head">
+        <div>
+            <h1>Books</h1>
+            <p>Add titles, update copies and keep the catalogue tidy.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/admin/books/new}">Add a book</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <form class="toolbar" th:action="@{/admin/books}" method="get">
+        <div class="search">
+            <input type="search" name="q" th:value="${q}" placeholder="Search by title, author, category or ISBN" aria-label="Search books">
+            <button class="btn btn-ghost" type="submit">Search</button>
+        </div>
+        <a class="btn btn-ghost" th:if="${q != null and !q.isBlank()}" th:href="@{/admin/books}">Clear</a>
+    </form>
+
+    <section class="panel panel-flush">
+        <div class="empty" th:if="${#lists.isEmpty(books)}">
+            <strong>No books found</strong>
+            <span th:text="${q != null and !q.isBlank()} ? 'Try a different search.' : 'Add your first book to start the catalogue.'">Add your first book.</span>
+        </div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(books)}">
+            <table>
+                <thead>
+                <tr><th>Title</th><th>Category</th><th>ISBN</th><th>Copies on shelf</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="b : ${books}">
+                    <td>
+                        <div class="title-cell">
+                            <span class="spine" th:classappend="${'spine-' + (b.id % 6)}"></span>
+                            <div><strong th:text="${b.title}">Title</strong><span class="sub" th:text="${b.author}">Author</span></div>
+                        </div>
+                    </td>
+                    <td th:text="${b.category}">Category</td>
+                    <td th:text="${b.isbn != null and !b.isbn.isBlank()} ? ${b.isbn} : '-'">ISBN</td>
+                    <td>
+                        <span class="badge" th:classappend="${b.available} ? 'badge-available' : 'badge-out'"
+                              th:text="${b.availableCopies} + ' of ' + ${b.totalCopies}">2 of 3</span>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a class="btn btn-ghost btn-sm" th:href="@{/admin/books/{id}/edit(id=${b.id})}">Edit</a>
+                            <form class="inline-form" th:action="@{/admin/books/{id}/delete(id=${b.id})}" method="post"
+                                  onsubmit="return confirm('Delete this book from the catalogue?');">
+                                <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

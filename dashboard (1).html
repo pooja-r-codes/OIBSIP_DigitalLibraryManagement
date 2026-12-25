@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Browse books')}"></head>
+<body class="app">
+<aside th:replace="~{fragments/layout :: sidebar('browse')}"></aside>
+
+<main class="content">
+    <div class="page-head">
+        <div>
+            <h1>Browse books</h1>
+            <p th:text="'Hello, ' + ${currentUser.name} + '. Borrow a book or reserve one that is out.'">Hello.</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <section class="stats">
+        <div class="stat"><div class="value" th:text="${activeLoans} + ' of ' + ${maxLoans}">0 of 3</div><div class="label">Books you have out</div></div>
+        <div class="stat s5"><div class="value" th:text="${overdueCount}">0</div><div class="label">Overdue</div></div>
+        <div class="stat s4"><div class="value" th:text="${reservationCount}">0</div><div class="label">Active reservations</div></div>
+        <div class="stat s3"><div class="value" th:text="'₹' + ${unpaidFines}">₹0</div><div class="label">Unpaid fines</div></div>
+    </section>
+
+    <div class="alert alert-error" th:if="${unpaidFines > 0}">
+        You have an unpaid fine of <strong th:text="'₹' + ${unpaidFines}">₹0</strong>.
+        Pay it at the library desk to borrow again.
+    </div>
+
+    <form class="toolbar" th:action="@{/user/dashboard}" method="get">
+        <div class="search">
+            <input type="search" name="q" th:value="${q}" placeholder="Search by title, author, category or ISBN" aria-label="Search books">
+            <button class="btn btn-ghost" type="submit">Search</button>
+        </div>
+        <a class="btn btn-ghost" th:if="${q != null and !q.isBlank()}" th:href="@{/user/dashboard}">Clear</a>
+    </form>
+
+    <section class="panel" th:if="${#lists.isEmpty(books)}">
+        <div class="empty">
+            <strong>No books match your search</strong>
+            Try a shorter word, or clear the search to see everything.
+        </div>
+    </section>
+
+    <section class="book-grid">
+        <article class="book-card" th:each="b : ${books}">
+            <div class="cover" th:classappend="${'spine-' + (b.id % 6)}" aria-hidden="true"
+                 th:text="${b.title.substring(0, 1).toUpperCase()}">A</div>
+            <div class="info">
+                <h3 th:text="${b.title}">Title</h3>
+                <div class="author" th:text="${b.author}">Author</div>
+                <div class="meta">
+                    <span th:text="${b.category}">Category</span>
+                    <span class="badge" th:classappend="${b.available} ? 'badge-available' : 'badge-out'"
+                          th:text="${b.available} ? ${b.availableCopies} + ' on the shelf' : 'All copies out'">2 on the shelf</span>
+                </div>
+
+                <div class="cta">
+                    <span class="badge badge-issued" th:if="${heldIds.contains(b.id)}">You have this book</span>
+
+                    <form class="inline-form" th:if="${!heldIds.contains(b.id) and b.available}"
+                          th:action="@{/user/books/{id}/issue(id=${b.id})}" method="post">
+                        <button class="btn btn-primary btn-sm" type="submit">Borrow this book</button>
+                    </form>
+
+                    <th:block th:if="${!heldIds.contains(b.id) and !b.available}">
+                        <span class="badge badge-active" th:if="${reservedIds.contains(b.id)}">You reserved this</span>
+                        <form class="inline-form" th:unless="${reservedIds.contains(b.id)}"
+                              th:action="@{/user/books/{id}/reserve(id=${b.id})}" method="post">
+                            <button class="btn btn-brass btn-sm" type="submit">Reserve</button>
+                        </form>
+                    </th:block>
+                </div>
+            </div>
+        </article>
+    </section>
+</main>
+</body>
+</html>

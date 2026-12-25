@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reservations')}"></head>
+<body class="app">
+<aside th:replace="~{fragments/layout :: sidebar('bookings')}"></aside>
+
+<main class="content">
+    <div class="page-head">
+        <div>
+            <h1>Reservations</h1>
+            <p>Members reserve a book when every copy is out.</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <section class="panel panel-flush">
+        <div class="empty" th:if="${#lists.isEmpty(bookings)}">
+            <strong>No reservations yet</strong>
+            They will show up here when members reserve a book that is out.
+        </div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(bookings)}">
+            <table>
+                <thead><tr><th>Book</th><th>Member</th><th>Reserved on</th><th>Copies on shelf</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="b : ${bookings}">
+                    <td><strong th:text="${b.book.title}">Book</strong></td>
+                    <td th:text="${b.user.fullName}">Member</td>
+                    <td th:text="${#temporals.format(b.bookedOn, 'dd MMM yyyy')}">Date</td>
+                    <td th:text="${b.book.availableCopies}">0</td>
+                    <td><span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(b.status)}"
+                              th:text="${#strings.capitalize(#strings.toLowerCase(b.status))}">Active</span></td>
+                    <td>
+                        <form class="inline-form" th:if="${b.status.name() == 'ACTIVE'}"
+                              th:action="@{/admin/bookings/{id}/cancel(id=${b.id})}" method="post"
+                              onsubmit="return confirm('Cancel this reservation?');">
+                            <button class="btn btn-danger btn-sm" type="submit">Cancel</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

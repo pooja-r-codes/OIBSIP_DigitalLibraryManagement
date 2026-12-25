@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<body class="auth-page">
+
+<section class="auth-hero">
+    <div class="brand">
+        <span class="brand-mark">DL</span>
+        <span class="brand-name">Digital Library<small>Management System</small></span>
+    </div>
+
+    <div>
+        <h1>Find your next book.</h1>
+        <p>Search the catalogue, borrow in a click, reserve what's out, and keep track of due dates in one place.</p>
+        <div class="shelf" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+    </div>
+
+    <div class="hero-facts" th:text="'Loans last ' + ${loanDays} + ' days. Late returns cost ₹' + ${finePerDay} + ' a day.'">
+        Loans last 14 days. Late returns cost ₹5 a day.
+    </div>
+</section>
+
+<section class="auth-panel">
+    <div class="auth-card">
+        <h2>Sign in</h2>
+        <p>Use your library account.</p>
+
+        <div class="alert alert-success" th:if="${param.logout}">You have signed out.</div>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="field">
+                <label for="email">Email address</label>
+                <input type="email" id="email" name="email" autocomplete="username" required autofocus>
+            </div>
+            <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+        </form>
+
+        <p class="switch">New here? <a th:href="@{/register}">Create a member account</a></p>
+
+        <div class="demo-box">
+            <strong>Demo accounts</strong><br>
+            Admin: admin@library.com / admin123<br>
+            Member: member@library.com / member123
+        </div>
+    </div>
+</section>
+
+</body>
+</html>

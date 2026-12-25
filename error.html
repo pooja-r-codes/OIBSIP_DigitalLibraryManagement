@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Something went wrong')}"></head>
+<body>
+<main class="center-page">
+    <div>
+        <h1>We couldn't open that page</h1>
+        <p th:text="${status == 404} ? 'The page you asked for doesn''t exist.' : 'Something went wrong on our side. Please try again.'">
+            Something went wrong on our side. Please try again.
+        </p>
+        <a class="btn btn-primary" th:href="@{/}">Back to the library</a>
+    </div>
+</main>
+</body>
+</html>

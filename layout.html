@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<!-- Shared <head> -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | Digital Library'">Digital Library</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<!-- Left navigation. Shows admin or member links depending on who is signed in. -->
+<aside class="sidebar" th:fragment="sidebar(active)">
+    <a class="brand" th:href="@{/}">
+        <span class="brand-mark">DL</span>
+        <span class="brand-name">Digital Library
+            <small th:text="${currentUser.admin} ? 'Librarian desk' : 'Member area'">Member area</small>
+        </span>
+    </a>
+
+    <nav class="nav" th:if="${currentUser.admin}">
+        <a th:href="@{/admin/dashboard}" th:classappend="${active == 'dashboard'} ? 'active'">Dashboard</a>
+        <a th:href="@{/admin/books}" th:classappend="${active == 'books'} ? 'active'">Books</a>
+        <a th:href="@{/admin/members}" th:classappend="${active == 'members'} ? 'active'">Members</a>
+        <a th:href="@{/admin/issues}" th:classappend="${active == 'issues'} ? 'active'">Issue and return</a>
+        <a th:href="@{/admin/fines}" th:classappend="${active == 'fines'} ? 'active'">Fines</a>
+        <a th:href="@{/admin/bookings}" th:classappend="${active == 'bookings'} ? 'active'">Reservations</a>
+        <a th:href="@{/admin/messages}" th:classappend="${active == 'messages'} ? 'active'">Messages
+            <span class="count" th:if="${unseenMessages > 0}" th:text="${unseenMessages}">2</span>
+        </a>
+    </nav>
+
+    <nav class="nav" th:unless="${currentUser.admin}">
+        <a th:href="@{/user/dashboard}" th:classappend="${active == 'browse'} ? 'active'">Browse books</a>
+        <a th:href="@{/user/my-books}" th:classappend="${active == 'mybooks'} ? 'active'">My books</a>
+        <a th:href="@{/user/reservations}" th:classappend="${active == 'reservations'} ? 'active'">Reservations</a>
+        <a th:href="@{/user/fines}" th:classappend="${active == 'fines'} ? 'active'">Fines</a>
+        <a th:href="@{/user/contact}" th:classappend="${active == 'contact'} ? 'active'">Contact the librarian</a>
+    </nav>
+
+    <div class="sidebar-foot">
+        <div>
+            <strong th:text="${currentUser.name}">Name</strong>
+            <span th:text="${currentUser.email}">email</span>
+        </div>
+        <a th:href="@{/logout}">Sign out</a>
+    </div>
+</aside>
+
+<!-- Success and error messages -->
+<div th:fragment="flash">
+    <div class="alert alert-success" role="status" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-error" role="alert" th:if="${error}" th:text="${error}"></div>
+</div>
+
+</body>
+</html>

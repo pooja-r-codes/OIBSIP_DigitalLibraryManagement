@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Access denied')}"></head>
+<body>
+<main class="center-page">
+    <div>
+        <h1>This page is for librarians only</h1>
+        <p>Your account doesn't have permission to open it.</p>
+        <a class="btn btn-primary" th:href="@{/}">Go to my dashboard</a>
+    </div>
+</main>
+</body>
+</html>

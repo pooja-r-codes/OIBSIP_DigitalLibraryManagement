@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Contact the librarian')}"></head>
+<body class="app">
+<aside th:replace="~{fragments/layout :: sidebar('contact')}"></aside>
+
+<main class="content">
+    <div class="page-head">
+        <div>
+            <h1>Contact the librarian</h1>
+            <p>Ask a question, request a book or report a problem.</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <section class="panel">
+        <form th:action="@{/user/contact}" th:object="${form}" method="post" novalidate>
+            <div class="form-grid">
+                <div class="field full" th:classappend="${#fields.hasErrors('subject')} ? 'has-error'">
+                    <label for="subject">Subject</label>
+                    <input type="text" id="subject" th:field="*{subject}">
+                    <span class="field-error" th:if="${#fields.hasErrors('subject')}" th:errors="*{subject}"></span>
+                </div>
+                <div class="field full" th:classappend="${#fields.hasErrors('message')} ? 'has-error'">
+                    <label for="message">Message</label>
+                    <textarea id="message" th:field="*{message}"></textarea>
+                    <span class="hint" th:text="'Replies go to ' + ${currentUser.email} + '.'">Replies go to your email.</span>
+                    <span class="field-error" th:if="${#fields.hasErrors('message')}" th:errors="*{message}"></span>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Send message</button>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>
